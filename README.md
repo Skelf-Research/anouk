@@ -142,4 +142,4 @@ Contributions welcome! Please open an issue or submit a PR.
 
 **Related projects:** [blogus](https://blogus.skelfresearch.com) (package.lock for prompts), [promptel](https://promptel.skelfresearch.com) (declarative prompt DSL), [direktor](https://direktor.skelfresearch.com) (AI text-to-video)
 
-<sub>Released under MIT / Apache-2.0. © Skelf Research Limited.</sub>
+<sub>Released under the MIT License. © Skelf Research Limited.</sub>

@@ -15,7 +15,7 @@
         "dev": "npm run bundle -- --watch"
     },
     "author": "Your Name",
-    "license": "ISC",
+    "license": "MIT",
     "keywords": [
         "ai",
         "browser-extension",
