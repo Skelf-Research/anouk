@@ -101,12 +101,14 @@ export function createSettingsPanel(aiService) {
     // Add settings panel to body
     $('body').append(settingsPanel);
     
-    // Populate fields with current config
-    const currentConfig = aiService.getConfig();
-    $('#provider-url').val(currentConfig.providerUrl);
-    $('#api-key').val(currentConfig.apiKey);
-    $('#model').val(currentConfig.model);
-    $('#system-prompt').val(currentConfig.systemPrompt);
+    // Populate fields with current config once it has loaded from storage
+    Promise.resolve(aiService.ready).then(() => {
+        const currentConfig = aiService.getConfig();
+        $('#provider-url').val(currentConfig.providerUrl);
+        $('#api-key').val(currentConfig.apiKey);
+        $('#model').val(currentConfig.model);
+        $('#system-prompt').val(currentConfig.systemPrompt);
+    });
     
     // Event handlers
     $('#save-settings').on('click', function() {

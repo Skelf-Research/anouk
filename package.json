@@ -10,9 +10,10 @@
     "scripts": {
         "deps": "npm install",
         "stage": "mkdir dist || echo Dist already exists.",
-        "bundle": "esbuild src/gmailJsLoader.js src/extension.js src/aiService.js src/configManager.js src/settingsPanel.js --outdir=dist/ --bundle --sourcemap --target=es6",
+        "bundle": "esbuild src/extensionInjector.js src/gmailJsLoader.js src/extension.js src/aiService.js src/configManager.js src/settingsPanel.js --outdir=dist/ --bundle --sourcemap --target=es6",
         "build": "npm run stage && npm run bundle",
-        "dev": "npm run bundle -- --watch"
+        "dev": "npm run bundle -- --watch",
+        "test": "node --test tests/*.test.mjs"
     },
     "author": "Your Name",
     "license": "MIT",

@@ -11,7 +11,7 @@
         {
             "matches": [ "*://mail.google.com/*" ],
             "js": [
-                "src/extensionInjector.js"
+                "dist/extensionInjector.js"
             ],
             "run_at": "document_start"
         }
