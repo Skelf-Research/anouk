@@ -2,7 +2,7 @@
     "name": "anouk",
     "version": "1.0.0",
     "description": "A framework for creating AI-powered browser extensions with support for any OpenAI-compatible provider",
-    "author": "Dipankar Sarkar <me@dipankar.name>",
+    "author": "Dipankar Sarkar <25072+dipankar@users.noreply.github.com>",
     "main": "src/index.js",
     "bin": {
         "anouk": "./bin/anouk-cli.js"
