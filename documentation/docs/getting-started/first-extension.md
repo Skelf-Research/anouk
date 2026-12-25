@@ -86,7 +86,7 @@ Update `manifest.json` with proper metadata and permissions:
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["dist/bundle.js"],
+      "js": ["dist/extension.js"],
       "run_at": "document_idle"
     }
   ],
@@ -1141,9 +1141,9 @@ npm run build
 Expected output:
 
 ```
-> esbuild src/extension.js --bundle --outfile=dist/bundle.js
+> esbuild src/extension.js --bundle --outfile=dist/extension.js
 
-  dist/bundle.js  45.2kb
+  dist/extension.js  45.2kb
 
 Done in 28ms
 ```
