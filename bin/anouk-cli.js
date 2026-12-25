@@ -124,7 +124,7 @@ function createProjectStructure(projectPath) {
         content_scripts: [
             {
                 matches: ["<all_urls>"],
-                js: ["src/extension.js"],
+                js: ["dist/extension.js"],
                 run_at: "document_start"
             }
         ],
