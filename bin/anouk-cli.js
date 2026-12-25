@@ -21,17 +21,23 @@ function main() {
         case 'generate':
             generateTemplate(args[1], args[2]);
             break;
+        case '--help':
         case 'help':
             showHelp();
             break;
         default:
-            console.log(`Unknown command: ${command}`);
-            showHelp();
+            fail(`Unknown command: ${command}`);
+            showHelp(console.error);
     }
 }
 
-function showHelp() {
-    console.log(`
+function fail(message) {
+    process.exitCode = 1;
+    console.error(message);
+}
+
+function showHelp(print = console.log) {
+    print(`
 Anouk CLI - AI Browser Extension Framework
 
 Usage:
@@ -56,8 +62,8 @@ Examples:
 
 function initProject(projectName) {
     if (!projectName) {
-        console.error('Error: Project name is required');
-        console.log('Usage: anouk init <project-name>');
+        fail('Error: Project name is required');
+        console.error('Usage: anouk init <project-name>');
         return;
     }
     
@@ -65,7 +71,7 @@ function initProject(projectName) {
     
     // Check if directory already exists
     if (fs.existsSync(projectPath)) {
-        console.error(`Error: Directory '${projectName}' already exists`);
+        fail(`Error: Directory '${projectName}' already exists`);
         return;
     }
     
@@ -247,8 +253,8 @@ An AI-powered browser extension created with Anouk framework.
 
 function generateTemplate(template, name) {
     if (!template || !name) {
-        console.error('Error: Template and name are required');
-        console.log('Usage: anouk generate <template> <name>');
+        fail('Error: Template and name are required');
+        console.error('Usage: anouk generate <template> <name>');
         return;
     }
     
@@ -256,7 +262,7 @@ function generateTemplate(template, name) {
     
     // Check if file already exists
     if (fs.existsSync(templatePath)) {
-        console.error(`Error: File '${templatePath}' already exists`);
+        fail(`Error: File '${templatePath}' already exists`);
         return;
     }
     
@@ -265,8 +271,8 @@ function generateTemplate(template, name) {
     
     // Check if template file exists
     if (!fs.existsSync(templateFile)) {
-        console.error(`Error: Template '${template}' not found`);
-        console.log('Available templates: extension, service, config');
+        fail(`Error: Template '${template}' not found`);
+        console.error('Available templates: extension, service, config');
         return;
     }
     
