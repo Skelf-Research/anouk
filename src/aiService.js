@@ -1,15 +1,17 @@
 // aiService.js - Configurable AI service for any OpenAI-compatible provider
 import configManager from './configManager.js';
+import extensionStorage from './extensionStorage.js';
 
 class AIService {
-    constructor(config = {}) {
+    constructor(config = {}, storage = extensionStorage) {
         // Use provided config or load from config manager
         this.config = { ...configManager.getConfig(), ...config };
+        this.storage = storage;
     }
 
     async call(instruction, content, emailId, cacheKey) {
         const cacheFullKey = `${emailId}_${cacheKey}`;
-        const cachedResponse = this.getCachedResponse(cacheFullKey);
+        const cachedResponse = await this.getCachedResponse(cacheFullKey);
         
         if (cachedResponse) {
             console.log(`Using cached response for ${cacheFullKey}`);
@@ -17,12 +19,13 @@ class AIService {
         }
 
         const response = await this.makeRequest(instruction, content);
-        this.setCachedResponse(cacheFullKey, response);
+        await this.setCachedResponse(cacheFullKey, response);
         return response;
     }
 
     async makeRequest(instruction, content) {
         // Reload config in case it was updated
+        await configManager.ready;
         const currentConfig = configManager.getConfig();
         
         // Prepare request body according to OpenAI API format
@@ -65,20 +68,20 @@ ${content}` }
         }
     }
 
-    // Cache helper functions
-    getCachedResponse(key) {
+    // Cache helper functions (extension storage, not the page's localStorage)
+    async getCachedResponse(key) {
         try {
-            const cachedData = localStorage.getItem(key);
-            return cachedData ? JSON.parse(cachedData) : null;
+            const cachedData = await this.storage.get(`cache:${key}`);
+            return cachedData === undefined ? null : cachedData;
         } catch (error) {
             console.error('Cache retrieval error:', error);
             return null;
         }
     }
 
-    setCachedResponse(key, data) {
+    async setCachedResponse(key, data) {
         try {
-            localStorage.setItem(key, JSON.stringify(data));
+            await this.storage.set(`cache:${key}`, data);
         } catch (error) {
             console.error('Cache storage error:', error);
         }
@@ -90,6 +93,11 @@ ${content}` }
         this.config = { ...this.config, ...newConfig };
     }
     
+    // Resolves once saved settings have been loaded from storage
+    get ready() {
+        return configManager.ready;
+    }
+
     // Method to get current configuration
     getConfig() {
         return configManager.getConfig();

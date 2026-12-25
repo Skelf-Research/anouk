@@ -94,7 +94,7 @@
         script.parentNode.removeChild(script);
       }
     }
-    var version = "4.0.0-rc.1", rhtmlSuffix = /HTML$/i, jQuery2 = function(selector, context) {
+    var version = "4.1.0", rhtmlSuffix = /HTML$/i, jQuery2 = function(selector, context) {
       return new jQuery2.fn.init(selector, context);
     };
     jQuery2.fn = jQuery2.prototype = {
@@ -251,9 +251,10 @@
       },
       // Retrieve the text value of an array of DOM nodes
       text: function(elem) {
-        var node, ret = "", i2 = 0, nodeType = elem.nodeType;
+        var i2, node, ret = "", nodeType = elem.nodeType;
         if (!nodeType) {
-          while (node = elem[i2++]) {
+          for (i2 = 0; i2 < elem.length; i2++) {
+            node = elem[i2];
             ret += jQuery2.text(node);
           }
         }
@@ -356,36 +357,19 @@
     }
     var pop = arr.pop;
     var whitespace = "[\\x20\\t\\r\\n\\f]";
+    var rdoubleDash = /^--/;
     var isIE = document$1.documentMode;
-    try {
-      document$1.querySelector(":has(*,:jqfake)");
-      support.cssHas = false;
-    } catch (e) {
-      support.cssHas = true;
-    }
-    var rbuggyQSA = [];
-    if (isIE) {
-      rbuggyQSA.push(
-        // Support: IE 9 - 11+
-        // IE's :disabled selector does not pick up the children of disabled fieldsets
-        ":enabled",
-        ":disabled",
-        // Support: IE 11+
-        // IE 11 doesn't find elements on a `[name='']` query in some cases.
-        // Adding a temporary attribute to the document before the selection works
-        // around the issue.
-        "\\[" + whitespace + "*name" + whitespace + "*=" + whitespace + `*(?:''|"")`
-      );
-    }
-    if (!support.cssHas) {
-      rbuggyQSA.push(":has");
-    }
-    rbuggyQSA = rbuggyQSA.length && new RegExp(rbuggyQSA.join("|"));
+    var rbuggyQSA = isIE && new RegExp(
+      // Support: IE 9 - 11+
+      // IE's :disabled selector does not pick up the children of disabled fieldsets
+      ":enabled|:disabled|\\[" + whitespace + "*name" + whitespace + "*=" + whitespace + `*(?:''|"")`
+    );
     var rtrimCSS = new RegExp(
       "^" + whitespace + "+|((?:^|[^\\\\])(?:\\\\.)*)" + whitespace + "+$",
       "g"
     );
-    var identifier = "(?:\\\\[\\da-fA-F]{1,6}" + whitespace + "?|\\\\[^\\r\\n\\f]|[\\w-]|[^\0-\\x7f])+";
+    var escape = "\\\\[\\da-fA-F]{1,6}" + whitespace + "?|\\\\[^\\da-fA-F\\r\\n\\f]";
+    var identifier = "(?:" + escape + "|[\\w-]|[^\\0-\\x7f])+";
     var rleadingCombinator = new RegExp("^" + whitespace + "*([>+~]|" + whitespace + ")" + whitespace + "*");
     var rdescend = new RegExp(whitespace + "|>");
     var rsibling = /[+~]/;
@@ -402,7 +386,7 @@
       return cache;
     }
     function testContext(context) {
-      return context && typeof context.getElementsByTagName !== "undefined" && context;
+      return context && typeof context.querySelectorAll !== "undefined" && context;
     }
     var attributes = "\\[" + whitespace + "*(" + identifier + ")(?:" + whitespace + // Operator (capture 2)
     "*([*^$|!~]?=)" + whitespace + // "Attribute values must be CSS identifiers [capture 5] or strings [capture 3 or capture 4]"
@@ -420,12 +404,18 @@
       )
     };
     var rpseudo = new RegExp(pseudos);
-    var runescape = new RegExp("\\\\[\\da-fA-F]{1,6}" + whitespace + "?|\\\\([^\\r\\n\\f])", "g"), funescape = function(escape, nonHex) {
-      var high = "0x" + escape.slice(1) - 65536;
+    var runescape = new RegExp("\\\\[\\da-fA-F]{1,6}" + whitespace + "?|\\\\([^\\da-fA-F\\r\\n\\f])", "g"), funescape = function(escape2, nonHex) {
+      var codePoint = "0x" + escape2.slice(1) - 0;
       if (nonHex) {
         return nonHex;
       }
-      return high < 0 ? String.fromCharCode(high + 65536) : String.fromCharCode(high >> 10 | 55296, high & 1023 | 56320);
+      if (!codePoint || codePoint > 1114111 || codePoint >= 55296 && codePoint < 57344) {
+        return "\uFFFD";
+      }
+      return codePoint < 65536 ? String.fromCharCode(codePoint) : String.fromCharCode(
+        codePoint - 65536 >> 10 | 55296,
+        codePoint - 65536 & 1023 | 56320
+      );
     };
     function unescapeSelector(sel) {
       return sel.replace(runescape, funescape);
@@ -615,10 +605,10 @@
       },
       attrHooks: {},
       removeAttr: function(elem, value) {
-        var name, i2 = 0, attrNames = value && value.match(rnothtmlwhite);
+        var i2, attrNames = value && value.match(rnothtmlwhite);
         if (attrNames && elem.nodeType === 1) {
-          while (name = attrNames[i2++]) {
-            elem.removeAttribute(name);
+          for (i2 = 0; i2 < attrNames.length; i2++) {
+            elem.removeAttribute(attrNames[i2]);
           }
         }
       }
@@ -637,7 +627,7 @@
         }
       };
     }
-    var rcssescape = /([\0-\x1f\x7f]|^-?\d)|^-$|[^\x80-\uFFFF\w-]/g;
+    var rcssescape = /^-$|([\0-\x1f\x7f]|^-?\d)|[^\x80-\uFFFF\w-]/g;
     function fcssescape(ch, asCodePoint) {
       if (asCodePoint) {
         if (ch === "\0") {
@@ -654,7 +644,7 @@
     var splice = arr.splice;
     var hasDuplicate;
     function sortOrder(a, b) {
-      if (a === b) {
+      if (a == b) {
         hasDuplicate = true;
         return 0;
       }
@@ -678,17 +668,19 @@
       return compare & 4 ? -1 : 1;
     }
     jQuery2.uniqueSort = function(results) {
-      var elem, duplicates = [], j = 0, i2 = 0;
+      var i2, j = 1;
       hasDuplicate = false;
       sort.call(results, sortOrder);
       if (hasDuplicate) {
-        while (elem = results[i2++]) {
-          if (elem === results[i2]) {
-            j = duplicates.push(i2);
+        for (i2 = 1; i2 < results.length; i2++) {
+          if (results[i2] !== results[i2 - 1]) {
+            results[j++] = results[i2];
           }
         }
-        while (j--) {
-          splice.call(results, duplicates[j], 1);
+        if (Array.isArray(results)) {
+          results.length = j;
+        } else {
+          splice.call(results, j);
         }
       }
       return results;
@@ -700,7 +692,7 @@
       // For use in libraries implementing .is()
       // We use this for POS matching in `select`
       needsContext: new RegExp("^" + whitespace + "*[>+~]|:(even|odd|eq|gt|lt|nth|first|last)(?:\\(" + whitespace + "*((?:-\\d)?\\d*)" + whitespace + "*\\)|)(?=[^-]|$)", "i")
-    }, filterMatchExpr), rinputs = /^(?:input|select|textarea|button)$/i, rheader = /^h\d$/i, rquickExpr$1 = /^(?:#([\w-]+)|(\w+)|\.([\w-]+))$/, unloadHandler = function() {
+    }, filterMatchExpr), rinputs = /^(?:input|select|textarea|button)$/i, rheader = /^h\d$/i, rquickExpr = /^(?:#([\w-]+)|(\.?[a-z][\w-]*))$/i, unloadHandler = function() {
       setDocument();
     }, inDisabledFieldset = addCombinator(
       function(elem) {
@@ -718,7 +710,7 @@
         setDocument(context);
         context = context || document;
         if (documentIsHTML) {
-          if (nodeType !== 11 && (match = rquickExpr$1.exec(selector))) {
+          if (nodeType !== 11 && (match = rquickExpr.exec(selector))) {
             if (m = match[1]) {
               if (nodeType === 9) {
                 if (elem = context.getElementById(m)) {
@@ -732,10 +724,7 @@
                 }
               }
             } else if (match[2]) {
-              push.apply(results, context.getElementsByTagName(selector));
-              return results;
-            } else if ((m = match[3]) && context.getElementsByClassName) {
-              push.apply(results, context.getElementsByClassName(m));
+              push.apply(results, context.querySelectorAll(selector));
               return results;
             }
           }
@@ -764,7 +753,7 @@
                 newContext.querySelectorAll(newSelector)
               );
               return results;
-            } catch (qsaError) {
+            } catch (_qsaError) {
               nonnativeSelectorCache(selector, true);
             } finally {
               if (nid === jQuery2.expando) {
@@ -863,15 +852,21 @@
           }
         },
         TAG: function(tag, context) {
-          if (typeof context.getElementsByTagName !== "undefined") {
-            return context.getElementsByTagName(tag);
-          } else {
-            return context.querySelectorAll(tag);
+          if (isIE && rdoubleDash.test(tag)) {
+            return [];
           }
+          return context.querySelectorAll(
+            tag === "*" ? tag : jQuery2.escapeSelector(tag)
+          );
         },
         CLASS: function(className, context) {
-          if (typeof context.getElementsByClassName !== "undefined" && documentIsHTML) {
-            return context.getElementsByClassName(className);
+          if (documentIsHTML) {
+            if (isIE && rdoubleDash.test(className)) {
+              return context.getElementsByClassName(className);
+            }
+            return context.querySelectorAll(
+              "." + jQuery2.escapeSelector(className)
+            );
           }
         }
       },
@@ -1351,19 +1346,19 @@
     }
     function matcherFromGroupMatchers(elementMatchers, setMatchers) {
       var bySet = setMatchers.length > 0, byElement = elementMatchers.length > 0, superMatcher = function(seed, context, xml, results, outermost) {
-        var elem, j, matcher, matchedCount = 0, i2 = "0", unmatched = seed && [], setMatched = [], contextBackup = outermostContext, elems = seed || byElement && jQuery2.expr.find.TAG("*", outermost), dirrunsUnique = dirruns += contextBackup == null ? 1 : Math.random() || 0.1;
+        var elem, j = 0, i2 = "0", matchedCount = 0, unmatched = seed && [], setMatched = [], contextBackup = outermostContext, elems = seed || byElement && jQuery2.expr.find.TAG("*", outermost), dirrunsUnique = dirruns += contextBackup == null ? 1 : Math.random() || 0.1;
         if (outermost) {
           outermostContext = context == document || context || outermost;
         }
-        for (; (elem = elems[i2]) != null; i2++) {
+        for (; i2 < elems.length; i2++) {
+          elem = elems[i2];
           if (byElement && elem) {
-            j = 0;
             if (!context && elem.ownerDocument != document) {
               setDocument(elem);
               xml = !documentIsHTML;
             }
-            while (matcher = elementMatchers[j++]) {
-              if (matcher(elem, context || document, xml)) {
+            for (j = 0; j < elementMatchers.length; j++) {
+              if (elementMatchers[j](elem, context || document, xml)) {
                 push.call(results, elem);
                 break;
               }
@@ -1373,7 +1368,7 @@
             }
           }
           if (bySet) {
-            if (elem = !matcher && elem) {
+            if (elem = j >= elementMatchers.length && elem) {
               matchedCount--;
             }
             if (seed) {
@@ -1383,9 +1378,8 @@
         }
         matchedCount += i2;
         if (bySet && i2 !== matchedCount) {
-          j = 0;
-          while (matcher = setMatchers[j++]) {
-            matcher(unmatched, setMatched, context, xml);
+          for (j = 0; j < setMatchers.length; j++) {
+            setMatchers[j](unmatched, setMatched, context, xml);
           }
           if (seed) {
             if (matchedCount > 0) {
@@ -1577,7 +1571,7 @@
         ).length;
       }
     });
-    var rootjQuery, rquickExpr = /^(?:\s*(<[\w\W]+>)[^>]*|#([\w-]+))$/, init = jQuery2.fn.init = function(selector, context) {
+    var rootjQuery, rhtmlOrId = /^(?:\s*(<[\w\W]+>)[^>]*|#([\w-]+))$/, init = jQuery2.fn.init = function(selector, context) {
       var match, elem;
       if (!selector) {
         return this;
@@ -1596,7 +1590,7 @@
         if (isObviousHtml(match)) {
           match = [null, selector, null];
         } else if (typeof selector === "string") {
-          match = rquickExpr.exec(selector);
+          match = rhtmlOrId.exec(selector);
         } else {
           return jQuery2.makeArray(selector, this);
         }
@@ -2368,17 +2362,8 @@
           });
         }
         return access(this, function(value2) {
-          var data2;
           if (elem && value2 === void 0) {
-            data2 = dataUser.get(elem, key);
-            if (data2 !== void 0) {
-              return data2;
-            }
-            data2 = dataAttr(elem, key);
-            if (data2 !== void 0) {
-              return data2;
-            }
-            return;
+            return dataAttr(elem, key, dataUser.get(elem, key));
           }
           this.each(function() {
             dataUser.set(this, key, value2);
@@ -2626,9 +2611,7 @@
     wrapMap.th = wrapMap.td;
     function getAll(context, tag) {
       var ret;
-      if (typeof context.getElementsByTagName !== "undefined") {
-        ret = arr.slice.call(context.getElementsByTagName(tag || "*"));
-      } else if (typeof context.querySelectorAll !== "undefined") {
+      if (typeof context.querySelectorAll !== "undefined") {
         ret = context.querySelectorAll(tag || "*");
       } else {
         ret = [];
@@ -2651,8 +2634,8 @@
     }
     var rhtml = /<|&#?\w+;/;
     function buildFragment(elems, context, scripts, selection, ignored) {
-      var elem, tmp, tag, wrap, attached, j, fragment = context.createDocumentFragment(), nodes = [], i2 = 0, l = elems.length;
-      for (; i2 < l; i2++) {
+      var elem, tmp, tag, wrap, attached, i2, j, fragment = context.createDocumentFragment(), nodes = [], l = elems.length;
+      for (i2 = 0; i2 < l; i2++) {
         elem = elems[i2];
         if (elem || elem === 0) {
           if (toType(elem) === "object" && (elem.nodeType || isArrayLike(elem))) {
@@ -2675,8 +2658,8 @@
         }
       }
       fragment.textContent = "";
-      i2 = 0;
-      while (elem = nodes[i2++]) {
+      for (i2 = 0; i2 < nodes.length; i2++) {
+        elem = nodes[i2];
         if (selection && jQuery2.inArray(elem, selection) > -1) {
           if (ignored) {
             ignored.push(elem);
@@ -2689,8 +2672,8 @@
           setGlobalEval(tmp);
         }
         if (scripts) {
-          j = 0;
-          while (elem = tmp[j++]) {
+          for (j = 0; j < tmp.length; j++) {
+            elem = tmp[j];
             if (rscriptType.test(elem.type || "")) {
               scripts.push(elem);
             }
@@ -2929,21 +2912,24 @@
         }
       },
       dispatch: function(nativeEvent) {
-        var i2, j, ret, matched, handleObj, handlerQueue, args = new Array(arguments.length), event = jQuery2.event.fix(nativeEvent), handlers = (dataPriv.get(this, "events") || /* @__PURE__ */ Object.create(null))[event.type] || [], special = jQuery2.event.special[event.type] || {};
-        args[0] = event;
-        for (i2 = 1; i2 < arguments.length; i2++) {
+        var event, ret, matched, handleObj, i2, j, special, handlerQueue, handlers, args = new Array(arguments.length);
+        event = jQuery2.event.fix(nativeEvent);
+        handlers = (dataPriv.get(this, "events") || /* @__PURE__ */ Object.create(null))[event.type] || [];
+        special = jQuery2.event.special[event.type] || {};
+        for (i2 = 0; i2 < arguments.length; i2++) {
           args[i2] = arguments[i2];
         }
+        args[0] = event;
         event.delegateTarget = this;
         if (special.preDispatch && special.preDispatch.call(this, event) === false) {
           return;
         }
         handlerQueue = jQuery2.event.handlers.call(this, event, handlers);
-        i2 = 0;
-        while ((matched = handlerQueue[i2++]) && !event.isPropagationStopped()) {
+        for (i2 = 0; i2 < handlerQueue.length && !event.isPropagationStopped(); i2++) {
+          matched = handlerQueue[i2];
           event.currentTarget = matched.elem;
-          j = 0;
-          while ((handleObj = matched.handlers[j++]) && !event.isImmediatePropagationStopped()) {
+          for (j = 0; j < matched.handlers.length && !event.isImmediatePropagationStopped(); j++) {
+            handleObj = matched.handlers[j];
             if (!event.rnamespace || handleObj.namespace === false || event.rnamespace.test(handleObj.namespace)) {
               event.handleObj = handleObj;
               event.data = handleObj.data;
@@ -3306,8 +3292,9 @@
       }
     }
     function remove(elem, selector, keepData) {
-      var node, nodes = selector ? jQuery2.filter(selector, elem) : elem, i2 = 0;
-      for (; (node = nodes[i2]) != null; i2++) {
+      var node, i2, nodes = selector ? jQuery2.filter(selector, elem) : elem;
+      for (i2 = 0; i2 < nodes.length; i2++) {
+        node = nodes[i2];
         if (!keepData && node.nodeType === 1) {
           jQuery2.cleanData(getAll(node));
         }
@@ -3353,8 +3340,9 @@
         return clone;
       },
       cleanData: function(elems) {
-        var data, elem, type, special = jQuery2.event.special, i2 = 0;
-        for (; (elem = elems[i2]) !== void 0; i2++) {
+        var data, elem, type, i2, special = jQuery2.event.special;
+        for (i2 = 0; i2 < elems.length; i2++) {
+          elem = elems[i2];
           if (acceptData(elem)) {
             if (data = elem[dataPriv.expando]) {
               if (data.events) {
@@ -3422,8 +3410,9 @@
         });
       },
       empty: function() {
-        var elem, i2 = 0;
-        for (; (elem = this[i2]) != null; i2++) {
+        var elem, i2;
+        for (i2 = 0; i2 < this.length; i2++) {
+          elem = this[i2];
           if (elem.nodeType === 1) {
             jQuery2.cleanData(getAll(elem, false));
             elem.textContent = "";
@@ -3494,7 +3483,6 @@
       };
     });
     var rnumnonpx = new RegExp("^(" + pnum + ")(?!px)[a-z%]+$", "i");
-    var rcustomProp = /^--/;
     function getStyles(elem) {
       var view = elem.ownerDocument.defaultView;
       if (!view) {
@@ -3515,7 +3503,7 @@
       return ret;
     }
     function curCSS(elem, name, computed) {
-      var ret, isCustomProp = rcustomProp.test(name);
+      var ret, isCustomProp = rdoubleDash.test(name);
       computed = computed || getStyles(elem);
       if (computed) {
         ret = computed.getPropertyValue(name) || computed[name];
@@ -3532,7 +3520,10 @@
         ret + ""
       ) : ret;
     }
-    var cssPrefixes = ["Webkit", "Moz", "ms"], emptyStyle = document$1.createElement("div").style;
+    function createElement(tag) {
+      return document$1.createElementNS("http://www.w3.org/1999/xhtml", tag);
+    }
+    var cssPrefixes = ["Webkit", "Moz", "ms"], emptyStyle = createElement("div").style;
     function vendorPropName(name) {
       var capName = name[0].toUpperCase() + name.slice(1), i2 = cssPrefixes.length;
       while (i2--) {
@@ -3548,7 +3539,7 @@
       }
       return vendorPropName(name) || name;
     }
-    var reliableTrDimensionsVal, reliableColDimensionsVal, table = document$1.createElement("table");
+    var reliableTrDimensionsVal, reliableColDimensionsVal, table = createElement("table");
     function computeTableStyleTests() {
       if (
         // This is a singleton, we need to execute it only once
@@ -3557,14 +3548,14 @@
       ) {
         return;
       }
-      var trStyle, col = document$1.createElement("col"), tr = document$1.createElement("tr"), td = document$1.createElement("td");
+      var trStyle, col = createElement("col"), tr = createElement("tr"), td = createElement("td");
       table.style.cssText = "position:absolute;left:-11111px;border-collapse:separate;border-spacing:0";
       tr.style.cssText = "box-sizing:content-box;border:1px solid;height:1px";
       td.style.cssText = "height:9px;width:9px;padding:0";
       col.span = 2;
       documentElement$1.appendChild(table).appendChild(col).parentNode.appendChild(tr).appendChild(td).parentNode.appendChild(td.cloneNode(true));
       if (table.offsetWidth === 0) {
-        documentElement$1.removeChild(table);
+        documentElement$1.removeChild(table).textContent = "";
         return;
       }
       trStyle = window2.getComputedStyle(tr);
@@ -3675,7 +3666,7 @@
         if (!elem || elem.nodeType === 3 || elem.nodeType === 8 || !elem.style) {
           return;
         }
-        var ret, type, hooks, origName = cssCamelCase(name), isCustomProp = rcustomProp.test(name), style = elem.style;
+        var ret, type, hooks, origName = cssCamelCase(name), isCustomProp = rdoubleDash.test(name), style = elem.style;
         if (!isCustomProp) {
           name = finalPropName(origName);
         }
@@ -3710,7 +3701,7 @@
         }
       },
       css: function(elem, name, extra, styles) {
-        var val, num, hooks, origName = cssCamelCase(name), isCustomProp = rcustomProp.test(name);
+        var val, num, hooks, origName = cssCamelCase(name), isCustomProp = rdoubleDash.test(name);
         if (!isCustomProp) {
           name = finalPropName(origName);
         }
@@ -4445,7 +4436,7 @@
     }
     jQuery2.fn.extend({
       addClass: function(value) {
-        var classNames, cur, curValue, className, i2, finalValue;
+        var classNames, cur, curValue, i2, finalValue;
         if (typeof value === "function") {
           return this.each(function(j) {
             jQuery2(this).addClass(value.call(this, j, getClass(this)));
@@ -4458,9 +4449,8 @@
             cur = this.nodeType === 1 && " " + stripAndCollapse(curValue) + " ";
             if (cur) {
               for (i2 = 0; i2 < classNames.length; i2++) {
-                className = classNames[i2];
-                if (cur.indexOf(" " + className + " ") < 0) {
-                  cur += className + " ";
+                if (cur.indexOf(" " + classNames[i2] + " ") < 0) {
+                  cur += classNames[i2] + " ";
                 }
               }
               finalValue = stripAndCollapse(cur);
@@ -4473,7 +4463,7 @@
         return this;
       },
       removeClass: function(value) {
-        var classNames, cur, curValue, className, i2, finalValue;
+        var classNames, cur, curValue, i2, finalValue;
         if (typeof value === "function") {
           return this.each(function(j) {
             jQuery2(this).removeClass(value.call(this, j, getClass(this)));
@@ -4489,9 +4479,8 @@
             cur = this.nodeType === 1 && " " + stripAndCollapse(curValue) + " ";
             if (cur) {
               for (i2 = 0; i2 < classNames.length; i2++) {
-                className = classNames[i2];
-                while (cur.indexOf(" " + className + " ") > -1) {
-                  cur = cur.replace(" " + className + " ", " ");
+                while (cur.indexOf(" " + classNames[i2] + " ") > -1) {
+                  cur = cur.replace(" " + classNames[i2] + " ", " ");
                 }
               }
               finalValue = stripAndCollapse(cur);
@@ -4504,7 +4493,7 @@
         return this;
       },
       toggleClass: function(value, stateVal) {
-        var classNames, className, i2, self;
+        var classNames, i2, self;
         if (typeof value === "function") {
           return this.each(function(i3) {
             jQuery2(this).toggleClass(
@@ -4521,11 +4510,10 @@
           return this.each(function() {
             self = jQuery2(this);
             for (i2 = 0; i2 < classNames.length; i2++) {
-              className = classNames[i2];
-              if (self.hasClass(className)) {
-                self.removeClass(className);
+              if (self.hasClass(classNames[i2])) {
+                self.removeClass(classNames[i2]);
               } else {
-                self.addClass(className);
+                self.addClass(classNames[i2]);
               }
             }
           });
@@ -4533,10 +4521,10 @@
         return this;
       },
       hasClass: function(selector) {
-        var className, elem, i2 = 0;
+        var className, i2;
         className = " " + selector + " ";
-        while (elem = this[i2++]) {
-          if (elem.nodeType === 1 && (" " + stripAndCollapse(getClass(elem)) + " ").indexOf(className) > -1) {
+        for (i2 = 0; i2 < this.length; i2++) {
+          if (this[i2].nodeType === 1 && (" " + stripAndCollapse(getClass(this[i2])) + " ").indexOf(className) > -1) {
             return true;
           }
         }
@@ -4651,8 +4639,9 @@
     };
     jQuery2.extend(jQuery2.event, {
       trigger: function(event, data, elem, onlyHandlers) {
-        var i2, cur, tmp, bubbleType, ontype, handle, special, lastElement, eventPath = [elem || document$1], type = hasOwn.call(event, "type") ? event.type : event, namespaces = hasOwn.call(event, "namespace") ? event.namespace.split(".") : [];
+        var i2, cur, tmp, eventPath, bubbleType, ontype, handle, special, lastElement, type = hasOwn.call(event, "type") ? event.type : event, namespaces = hasOwn.call(event, "namespace") ? event.namespace.split(".") : [];
         cur = lastElement = tmp = elem = elem || document$1;
+        eventPath = [cur];
         if (elem.nodeType === 3 || elem.nodeType === 8) {
           return;
         }
@@ -4691,10 +4680,10 @@
             eventPath.push(tmp.defaultView || tmp.parentWindow || window2);
           }
         }
-        i2 = 0;
-        while ((cur = eventPath[i2++]) && !event.isPropagationStopped()) {
+        for (i2 = 0; i2 < eventPath.length && !event.isPropagationStopped(); i2++) {
+          cur = eventPath[i2];
           lastElement = cur;
-          event.type = i2 > 1 ? bubbleType : special.bindType || type;
+          event.type = i2 ? bubbleType : special.bindType || type;
           handle = (dataPriv.get(cur, "events") || /* @__PURE__ */ Object.create(null))[event.type] && dataPriv.get(cur, "handle");
           if (handle) {
             handle.apply(cur, data);
@@ -4771,7 +4760,7 @@
         xml = new window2.DOMParser().parseFromString(data, "text/xml");
       } catch (e) {
       }
-      parserErrorElem = xml && xml.getElementsByTagName("parsererror")[0];
+      parserErrorElem = xml && xml.querySelector("parsererror");
       if (!xml || parserErrorElem) {
         jQuery2.error("Invalid XML: " + (parserErrorElem ? jQuery2.map(parserErrorElem.childNodes, function(el) {
           return el.textContent;
@@ -4829,10 +4818,16 @@
       serializeArray: function() {
         return this.map(function() {
           var elements = jQuery2.prop(this, "elements");
-          return elements ? jQuery2.makeArray(elements) : this;
+          if (elements) {
+            return jQuery2.makeArray(elements);
+          }
+          if (rsubmittable.test(this.nodeName)) {
+            return this;
+          }
+          return [];
         }).filter(function() {
           var type = this.type;
-          return this.name && !jQuery2(this).is(":disabled") && rsubmittable.test(this.nodeName) && !rsubmitterTypes.test(type) && (this.checked || !rcheckableType.test(type));
+          return this.name && !jQuery2(this).is(":disabled") && !rsubmitterTypes.test(type) && (this.checked || !rcheckableType.test(type));
         }).map(function(_i, elem) {
           var val = jQuery2(this).val();
           if (val == null) {
@@ -4847,7 +4842,7 @@
         }).get();
       }
     });
-    var r20 = /%20/g, rhash = /#.*$/, rantiCache = /([?&])_=[^&]*/, rheaders = /^(.*?):[ \t]*([^\r\n]*)$/mg, rlocalProtocol = /^(?:about|app|app-storage|.+-extension|file|res|widget):$/, rnoContent = /^(?:GET|HEAD)$/, rprotocol = /^\/\//, prefilters = {}, transports = {}, allTypes = "*/".concat("*"), originAnchor = document$1.createElement("a");
+    var r20 = /%20/g, rhash = /#.*$/, rantiCache = /([?&])_=[^&]*/, rheaders = /^(.*?):[ \t]*([^\r\n]*)$/mg, rlocalProtocol = /^(?:about|app|app-storage|.+-extension|file|res|widget):$/, rnoContent = /^(?:GET|HEAD)$/, rprotocol = /^\/\//, prefilters = {}, transports = {}, allTypes = "*/".concat("*"), originAnchor = createElement("a");
     originAnchor.href = location.href;
     function addToPrefiltersOrTransports(structure) {
       return function(dataTypeExpression, func) {
@@ -4855,9 +4850,10 @@
           func = dataTypeExpression;
           dataTypeExpression = "*";
         }
-        var dataType, i2 = 0, dataTypes = dataTypeExpression.toLowerCase().match(rnothtmlwhite) || [];
+        var dataType, i2, dataTypes = dataTypeExpression.toLowerCase().match(rnothtmlwhite) || [];
         if (typeof func === "function") {
-          while (dataType = dataTypes[i2++]) {
+          for (i2 = 0; i2 < dataTypes.length; i2++) {
+            dataType = dataTypes[i2];
             if (dataType[0] === "+") {
               dataType = dataType.slice(1) || "*";
               (structure[dataType] = structure[dataType] || []).unshift(func);
@@ -4901,7 +4897,7 @@
     }
     function ajaxHandleResponses(s, jqXHR, responses) {
       var ct, type, finalDataType, firstDataType, contents = s.contents, dataTypes = s.dataTypes;
-      while (dataTypes[0] === "*") {
+      while (dataTypes.length && dataTypes[0] === "*") {
         dataTypes.shift();
         if (ct === void 0) {
           ct = s.mimeType || jqXHR.getResponseHeader("Content-Type");
@@ -5142,7 +5138,7 @@
         s.type = options.method || options.type || s.method || s.type;
         s.dataTypes = (s.dataType || "*").toLowerCase().match(rnothtmlwhite) || [""];
         if (s.crossDomain == null) {
-          urlAnchor = document$1.createElement("a");
+          urlAnchor = createElement("a");
           try {
             urlAnchor.href = s.url;
             urlAnchor.href = urlAnchor.href;
@@ -5231,7 +5227,15 @@
           }
         }
         function done2(status, nativeStatusText, responses, headers) {
-          var isSuccess, success, error, response, modified, statusText = nativeStatusText;
+          var isSuccess, success, error, response, modified, statusText, responseURL;
+          if (typeof status === "object") {
+            nativeStatusText = status.statusText;
+            responses = status.responses;
+            headers = status.headers;
+            responseURL = status.responseURL;
+            status = status.status;
+          }
+          statusText = nativeStatusText;
           if (completed2) {
             return;
           }
@@ -5283,6 +5287,7 @@
           }
           jqXHR.status = status;
           jqXHR.statusText = (nativeStatusText || statusText) + "";
+          jqXHR.responseURL = responseURL;
           if (isSuccess) {
             deferred.resolveWith(callbackContext, [success, statusText, jqXHR]);
           } else {
@@ -5454,19 +5459,21 @@
                 if (type === "abort") {
                   xhr.abort();
                 } else if (type === "error") {
-                  complete(
+                  complete({
                     // File: protocol always yields status 0; see trac-8605, trac-14207
-                    xhr.status,
-                    xhr.statusText
-                  );
+                    status: xhr.status,
+                    statusText: xhr.statusText,
+                    responseURL: xhr.responseURL
+                  });
                 } else {
-                  complete(
-                    xhrSuccessStatus[xhr.status] || xhr.status,
-                    xhr.statusText,
+                  complete({
+                    status: xhrSuccessStatus[xhr.status] || xhr.status,
+                    statusText: xhr.statusText,
                     // For XHR2 non-text, let the caller handle it (gh-2498)
-                    (xhr.responseType || "text") === "text" ? { text: xhr.responseText } : { binary: xhr.response },
-                    xhr.getAllResponseHeaders()
-                  );
+                    responses: (xhr.responseType || "text") === "text" ? { text: xhr.responseText } : { binary: xhr.response },
+                    headers: xhr.getAllResponseHeaders(),
+                    responseURL: xhr.responseURL
+                  });
                 }
               }
             };
@@ -5907,39 +5914,128 @@
   var jQuery = jQueryFactory(window, true);
   var jquery_module_default = jQuery;
 
+  // src/extensionStorage.js
+  var KEY_PREFIX = "anouk:";
+  var PAGE_SOURCE = "anouk-page";
+  var EXTENSION_SOURCE = "anouk-extension";
+  function getChromeStorage() {
+    try {
+      if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+        return chrome.storage.local;
+      }
+    } catch (error) {
+    }
+    return null;
+  }
+  function prefixed(key) {
+    return key.startsWith(KEY_PREFIX) ? key : `${KEY_PREFIX}${key}`;
+  }
+  function createExtensionStorage({ chromeStorage, win = typeof window !== "undefined" ? window : null, timeoutMs = 2e3 } = {}) {
+    const store = () => chromeStorage !== void 0 ? chromeStorage : getChromeStorage();
+    const memory = /* @__PURE__ */ new Map();
+    let nextId = 0;
+    const pending = /* @__PURE__ */ new Map();
+    if (win) {
+      win.addEventListener("message", (event) => {
+        if (event.source !== win) return;
+        const data = event.data;
+        if (!data || data.source !== EXTENSION_SOURCE || !pending.has(data.id)) return;
+        const { resolve } = pending.get(data.id);
+        pending.delete(data.id);
+        resolve(data);
+      });
+    }
+    function viaBridge(op, key, value) {
+      return new Promise((resolve) => {
+        const id = `${Date.now()}-${nextId++}`;
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          resolve({ ok: false, timeout: true });
+        }, timeoutMs);
+        pending.set(id, {
+          resolve: (data) => {
+            clearTimeout(timer);
+            resolve(data);
+          }
+        });
+        win.postMessage({ source: PAGE_SOURCE, id, op, key, value }, win.location ? win.location.origin : "*");
+      });
+    }
+    function run(op, key, value) {
+      return __async(this, null, function* () {
+        const k = prefixed(key);
+        const chromeStorage2 = store();
+        if (chromeStorage2) {
+          if (op === "get") {
+            const result = yield chromeStorage2.get(k);
+            return result ? result[k] : void 0;
+          }
+          if (op === "set") return chromeStorage2.set({ [k]: value });
+          return chromeStorage2.remove(k);
+        }
+        if (win) {
+          const reply = yield viaBridge(op, k, value);
+          if (reply.ok) return reply.value;
+        }
+        if (op === "get") return memory.get(k);
+        if (op === "set") memory.set(k, value);
+        else memory.delete(k);
+        return void 0;
+      });
+    }
+    return {
+      get: (key) => run("get", key),
+      set: (key, value) => run("set", key, value),
+      remove: (key) => run("remove", key)
+    };
+  }
+  var extensionStorage = createExtensionStorage();
+  var extensionStorage_default = extensionStorage;
+
   // src/configManager.js
+  var CONFIG_KEY = "config";
+  var LEGACY_CONFIG_KEY = "ai-extension-config";
   var ConfigManager = class {
-    constructor() {
+    constructor(storage = extensionStorage_default) {
+      this.storage = storage;
       this.defaultConfig = {
         providerUrl: "https://api.together.xyz/v1/chat/completions",
         apiKey: "",
         model: "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
         systemPrompt: "You are a helpful assistant that analyzes emails."
       };
-      this.loadConfig();
+      this.config = __spreadValues({}, this.defaultConfig);
+      this.ready = this.loadConfig();
     }
-    // Load configuration from localStorage
+    // Load configuration from extension storage (chrome.storage.local).
+    // Settings saved by older versions in the page's localStorage are moved
+    // over and removed from localStorage.
     loadConfig() {
-      try {
-        const savedConfig = localStorage.getItem("ai-extension-config");
-        if (savedConfig) {
-          this.config = __spreadValues(__spreadValues({}, this.defaultConfig), JSON.parse(savedConfig));
-        } else {
-          this.config = __spreadValues({}, this.defaultConfig);
+      return __async(this, null, function* () {
+        try {
+          let saved = yield this.storage.get(CONFIG_KEY);
+          const legacy = migrateLegacyLocalStorage();
+          if (!saved && legacy) {
+            saved = legacy;
+            yield this.storage.set(CONFIG_KEY, saved);
+          }
+          this.config = __spreadValues(__spreadValues(__spreadValues({}, this.defaultConfig), this.config), saved || {});
+        } catch (error) {
+          console.error("Error loading configuration:", error);
         }
-      } catch (error) {
-        console.error("Error loading configuration:", error);
-        this.config = __spreadValues({}, this.defaultConfig);
-      }
+        return this.config;
+      });
     }
-    // Save configuration to localStorage
+    // Save configuration to extension storage
     saveConfig(config) {
-      try {
+      return __async(this, null, function* () {
         this.config = __spreadValues(__spreadValues({}, this.config), config);
-        localStorage.setItem("ai-extension-config", JSON.stringify(this.config));
-      } catch (error) {
-        console.error("Error saving configuration:", error);
-      }
+        try {
+          yield this.storage.set(CONFIG_KEY, this.config);
+        } catch (error) {
+          console.error("Error saving configuration:", error);
+        }
+      });
     }
     // Get current configuration
     getConfig() {
@@ -5990,29 +6086,54 @@
       };
     }
   };
+  function migrateLegacyLocalStorage() {
+    let legacy = null;
+    try {
+      if (typeof localStorage === "undefined") return null;
+      const raw = localStorage.getItem(LEGACY_CONFIG_KEY);
+      if (raw) {
+        try {
+          legacy = JSON.parse(raw);
+        } catch (error) {
+          legacy = null;
+        }
+        localStorage.removeItem(LEGACY_CONFIG_KEY);
+      }
+      const cacheKey = /_(summary|structured_data|reply|inbox_summary)$/;
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && cacheKey.test(key)) localStorage.removeItem(key);
+      }
+    } catch (error) {
+      console.error("Error migrating old settings:", error);
+    }
+    return legacy;
+  }
   var configManager = new ConfigManager();
   var configManager_default = configManager;
 
   // src/aiService.js
   var AIService = class {
-    constructor(config = {}) {
+    constructor(config = {}, storage = extensionStorage_default) {
       this.config = __spreadValues(__spreadValues({}, configManager_default.getConfig()), config);
+      this.storage = storage;
     }
     call(instruction, content, emailId, cacheKey) {
       return __async(this, null, function* () {
         const cacheFullKey = `${emailId}_${cacheKey}`;
-        const cachedResponse = this.getCachedResponse(cacheFullKey);
+        const cachedResponse = yield this.getCachedResponse(cacheFullKey);
         if (cachedResponse) {
           console.log(`Using cached response for ${cacheFullKey}`);
           return cachedResponse;
         }
         const response = yield this.makeRequest(instruction, content);
-        this.setCachedResponse(cacheFullKey, response);
+        yield this.setCachedResponse(cacheFullKey, response);
         return response;
       });
     }
     makeRequest(instruction, content) {
       return __async(this, null, function* () {
+        yield configManager_default.ready;
         const currentConfig = configManager_default.getConfig();
         const requestBody = {
           model: currentConfig.model,
@@ -6045,27 +6166,35 @@ ${content}` }
         }
       });
     }
-    // Cache helper functions
+    // Cache helper functions (extension storage, not the page's localStorage)
     getCachedResponse(key) {
-      try {
-        const cachedData = localStorage.getItem(key);
-        return cachedData ? JSON.parse(cachedData) : null;
-      } catch (error) {
-        console.error("Cache retrieval error:", error);
-        return null;
-      }
+      return __async(this, null, function* () {
+        try {
+          const cachedData = yield this.storage.get(`cache:${key}`);
+          return cachedData === void 0 ? null : cachedData;
+        } catch (error) {
+          console.error("Cache retrieval error:", error);
+          return null;
+        }
+      });
     }
     setCachedResponse(key, data) {
-      try {
-        localStorage.setItem(key, JSON.stringify(data));
-      } catch (error) {
-        console.error("Cache storage error:", error);
-      }
+      return __async(this, null, function* () {
+        try {
+          yield this.storage.set(`cache:${key}`, data);
+        } catch (error) {
+          console.error("Cache storage error:", error);
+        }
+      });
     }
     // Method to update configuration
     updateConfig(newConfig) {
       configManager_default.saveConfig(newConfig);
       this.config = __spreadValues(__spreadValues({}, this.config), newConfig);
+    }
+    // Resolves once saved settings have been loaded from storage
+    get ready() {
+      return configManager_default.ready;
     }
     // Method to get current configuration
     getConfig() {
@@ -6243,11 +6372,13 @@ ${content}` }
         </style>
     `);
     $("body").append(settingsPanel);
-    const currentConfig = aiService3.getConfig();
-    $("#provider-url").val(currentConfig.providerUrl);
-    $("#api-key").val(currentConfig.apiKey);
-    $("#model").val(currentConfig.model);
-    $("#system-prompt").val(currentConfig.systemPrompt);
+    Promise.resolve(aiService3.ready).then(() => {
+      const currentConfig = aiService3.getConfig();
+      $("#provider-url").val(currentConfig.providerUrl);
+      $("#api-key").val(currentConfig.apiKey);
+      $("#model").val(currentConfig.model);
+      $("#system-prompt").val(currentConfig.systemPrompt);
+    });
     $("#save-settings").on("click", function() {
       const newConfig = {
         providerUrl: $("#provider-url").val(),
@@ -6267,11 +6398,11 @@ ${content}` }
           model: "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
           systemPrompt: "You are a helpful assistant that analyzes emails."
         });
-        const currentConfig2 = aiService3.getConfig();
-        $("#provider-url").val(currentConfig2.providerUrl);
-        $("#api-key").val(currentConfig2.apiKey);
-        $("#model").val(currentConfig2.model);
-        $("#system-prompt").val(currentConfig2.systemPrompt);
+        const currentConfig = aiService3.getConfig();
+        $("#provider-url").val(currentConfig.providerUrl);
+        $("#api-key").val(currentConfig.apiKey);
+        $("#model").val(currentConfig.model);
+        $("#system-prompt").val(currentConfig.systemPrompt);
         alert("Settings reset to default!");
       }
     });
@@ -6279,6 +6410,20 @@ ${content}` }
   }
   function toggleSettingsPanel(panel) {
     panel.toggleClass("active");
+  }
+
+  // src/render.js
+  function renderTextSection(container, title, text, tag = "p") {
+    if (!container) return;
+    const doc = container.ownerDocument;
+    while (container.firstChild) container.removeChild(container.firstChild);
+    const heading = doc.createElement("h3");
+    heading.textContent = title;
+    const body = doc.createElement(tag);
+    body.textContent = text == null ? "" : String(text);
+    if (tag === "p") body.style.whiteSpace = "pre-wrap";
+    container.appendChild(heading);
+    container.appendChild(body);
   }
 
   // src/extension.js
@@ -6497,20 +6642,11 @@ ${content}` }
         console.log("Email analysis");
         console.log(emailData.content_html);
         const summary = yield generateSummary(emailData.content_html, emailData.id);
-        jquery_module_default("#email-summary").html(`
-            <h3>Email Summary</h3>
-            <p>${summary}</p>
-        `);
+        renderTextSection(jquery_module_default("#email-summary")[0], "Email Summary", summary);
         const structuredData = yield extractStructuredData(emailData.content_html, emailData.id);
-        jquery_module_default("#structured-data").html(`
-            <h3>Structured Data</h3>
-            <pre>${JSON.stringify(structuredData, null, 2)}</pre>
-        `);
+        renderTextSection(jquery_module_default("#structured-data")[0], "Structured Data", JSON.stringify(structuredData, null, 2), "pre");
         const reply = yield generateReply(emailData.content_html, emailData.id);
-        jquery_module_default("#potential-reply").html(`
-            <h3>Potential Reply</h3>
-            <p>${reply}</p>
-        `);
+        renderTextSection(jquery_module_default("#potential-reply")[0], "Potential Reply", reply);
         yield updateInboxSummary();
       } catch (error) {
         console.error("Error analyzing email:", error);
@@ -6521,10 +6657,7 @@ ${content}` }
     return __async(this, null, function* () {
       try {
         const inboxSummary = yield getInboxSummary();
-        jquery_module_default("#inbox-summary").html(`
-            <h3>Inbox Summary</h3>
-            <p>${inboxSummary}</p>
-        `);
+        renderTextSection(jquery_module_default("#inbox-summary")[0], "Inbox Summary", inboxSummary);
       } catch (error) {
         console.error("Error updating inbox summary:", error);
         jquery_module_default("#inbox-summary").html(`
@@ -6641,14 +6774,14 @@ Snippet: ${email.snippet}`).join("\n\n");
 
 jquery/dist-module/jquery.module.js:
   (*!
-   * jQuery JavaScript Library v4.0.0-rc.1
+   * jQuery JavaScript Library v4.1.0
    * https://jquery.com/
    *
    * Copyright OpenJS Foundation and other contributors
    * Released under the MIT license
    * https://jquery.com/license/
    *
-   * Date: 2025-08-11T16:40Z
+   * Date: 2026-11-17T18:40Z
    *)
 */
 //# sourceMappingURL=extension.js.map

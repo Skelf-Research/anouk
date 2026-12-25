@@ -4,6 +4,7 @@ import $ from 'jquery';
 import { generateSummary, extractStructuredData, generateReply, generateInboxSummary, AIService } from './api.js';
 import { defaultConfig } from './aiConfig.js';
 import { createSettingsPanel, toggleSettingsPanel } from './settingsPanel.js';
+import { renderTextSection } from './render.js';
 
 // Initialize AI service with configuration
 // In a production extension, this should be loaded from storage or environment
@@ -253,23 +254,15 @@ async function analyzeEmail(emailData) {
         console.log("Email analysis");
         console.log(emailData.content_html);
 
+        // Model output is inserted as text, never as HTML.
         const summary = await generateSummary(emailData.content_html, emailData.id);
-        $('#email-summary').html(`
-            <h3>Email Summary</h3>
-            <p>${summary}</p>
-        `);
+        renderTextSection($('#email-summary')[0], 'Email Summary', summary);
 
         const structuredData = await extractStructuredData(emailData.content_html, emailData.id);
-        $('#structured-data').html(`
-            <h3>Structured Data</h3>
-            <pre>${JSON.stringify(structuredData, null, 2)}</pre>
-        `);
+        renderTextSection($('#structured-data')[0], 'Structured Data', JSON.stringify(structuredData, null, 2), 'pre');
 
         const reply = await generateReply(emailData.content_html, emailData.id);
-        $('#potential-reply').html(`
-            <h3>Potential Reply</h3>
-            <p>${reply}</p>
-        `);
+        renderTextSection($('#potential-reply')[0], 'Potential Reply', reply);
 
         await updateInboxSummary();
     } catch (error) {
@@ -280,10 +273,7 @@ async function analyzeEmail(emailData) {
 async function updateInboxSummary() {
     try {
         const inboxSummary = await getInboxSummary();
-        $('#inbox-summary').html(`
-            <h3>Inbox Summary</h3>
-            <p>${inboxSummary}</p>
-        `);
+        renderTextSection($('#inbox-summary')[0], 'Inbox Summary', inboxSummary);
     } catch (error) {
         console.error('Error updating inbox summary:', error);
         $('#inbox-summary').html(`

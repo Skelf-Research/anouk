@@ -95,11 +95,13 @@
         </style>
     `);
     $("body").append(settingsPanel);
-    const currentConfig = aiService.getConfig();
-    $("#provider-url").val(currentConfig.providerUrl);
-    $("#api-key").val(currentConfig.apiKey);
-    $("#model").val(currentConfig.model);
-    $("#system-prompt").val(currentConfig.systemPrompt);
+    Promise.resolve(aiService.ready).then(() => {
+      const currentConfig = aiService.getConfig();
+      $("#provider-url").val(currentConfig.providerUrl);
+      $("#api-key").val(currentConfig.apiKey);
+      $("#model").val(currentConfig.model);
+      $("#system-prompt").val(currentConfig.systemPrompt);
+    });
     $("#save-settings").on("click", function() {
       const newConfig = {
         providerUrl: $("#provider-url").val(),
@@ -119,11 +121,11 @@
           model: "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
           systemPrompt: "You are a helpful assistant that analyzes emails."
         });
-        const currentConfig2 = aiService.getConfig();
-        $("#provider-url").val(currentConfig2.providerUrl);
-        $("#api-key").val(currentConfig2.apiKey);
-        $("#model").val(currentConfig2.model);
-        $("#system-prompt").val(currentConfig2.systemPrompt);
+        const currentConfig = aiService.getConfig();
+        $("#provider-url").val(currentConfig.providerUrl);
+        $("#api-key").val(currentConfig.apiKey);
+        $("#model").val(currentConfig.model);
+        $("#system-prompt").val(currentConfig.systemPrompt);
         alert("Settings reset to default!");
       }
     });
