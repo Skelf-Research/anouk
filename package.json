@@ -8,6 +8,7 @@
         "anouk": "./bin/anouk-cli.js"
     },
     "scripts": {
+        "test": "node --test test/*.test.js",
         "deps": "npm install",
         "stage": "mkdir dist || echo Dist already exists.",
         "bundle": "esbuild src/gmailJsLoader.js src/extension.js src/aiService.js src/configManager.js src/settingsPanel.js --outdir=dist/ --bundle --sourcemap --target=es6",
