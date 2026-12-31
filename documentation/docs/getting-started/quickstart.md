@@ -254,9 +254,9 @@ npm run build
 Expected output:
 
 ```
-> esbuild src/extension.js --bundle --outfile=dist/bundle.js
+> esbuild src/extension.js --bundle --outfile=dist/extension.js
 
-  dist/bundle.js  125.4kb
+  dist/extension.js  125.4kb
 
 Done in 43ms
 ```
@@ -341,14 +341,14 @@ Look for the floating action button in the bottom-right corner of the page.
    ```json
    "content_scripts": [{
      "matches": ["<all_urls>"],
-     "js": ["dist/bundle.js"]
+     "js": ["dist/extension.js"]
    }]
    ```
 
 2. **Verify build output**:
    ```bash
    ls dist/
-   # Should show: bundle.js
+   # Should show: extension.js
    ```
 
 3. **Reload extension**:
@@ -379,7 +379,7 @@ Look for the floating action button in the bottom-right corner of the page.
 
 3. **Check for syntax errors**:
    ```bash
-   npx esbuild src/extension.js --bundle --outfile=dist/bundle.js 2>&1
+   npx esbuild src/extension.js --bundle --outfile=dist/extension.js 2>&1
    ```
 
 ### API Errors
@@ -459,7 +459,7 @@ anouk generate service <name>
 | `src/extension.js` | Main extension code |
 | `manifest.json` | Chrome extension config |
 | `package.json` | npm scripts and dependencies |
-| `dist/bundle.js` | Built output (don't edit) |
+| `dist/extension.js` | Built output (don't edit) |
 
 ### Useful URLs
 

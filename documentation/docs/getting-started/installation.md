@@ -332,7 +332,7 @@ npm install --save-dev esbuild
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["dist/bundle.js"],
+      "js": ["dist/extension.js"],
       "run_at": "document_idle"
     }
   ],
@@ -360,15 +360,15 @@ npm install --save-dev esbuild
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/extension.js --bundle --outfile=dist/bundle.js --format=iife",
-    "dev": "esbuild src/extension.js --bundle --outfile=dist/bundle.js --format=iife --watch",
+    "build": "esbuild src/extension.js --bundle --outfile=dist/extension.js --format=iife",
+    "dev": "esbuild src/extension.js --bundle --outfile=dist/extension.js --format=iife --watch",
     "clean": "rm -rf dist/*"
   },
   "dependencies": {
     "anouk": "^1.0.0"
   },
   "devDependencies": {
-    "esbuild": "^0.19.0"
+    "esbuild": "^0.23.0"
   }
 }
 ```
@@ -520,9 +520,9 @@ npm run build
 ```json
 {
   "scripts": {
-    "build": "esbuild src/extension.js --bundle --outfile=dist/bundle.js --format=iife",
-    "build:minify": "esbuild src/extension.js --bundle --outfile=dist/bundle.js --format=iife --minify",
-    "dev": "esbuild src/extension.js --bundle --outfile=dist/bundle.js --format=iife --watch --sourcemap"
+    "build": "esbuild src/extension.js --bundle --outfile=dist/extension.js --format=iife",
+    "build:minify": "esbuild src/extension.js --bundle --outfile=dist/extension.js --format=iife --minify",
+    "dev": "esbuild src/extension.js --bundle --outfile=dist/extension.js --format=iife --watch --sourcemap"
   }
 }
 ```
@@ -535,7 +535,7 @@ import * as esbuild from 'esbuild';
 await esbuild.build({
   entryPoints: ['src/extension.js'],
   bundle: true,
-  outfile: 'dist/bundle.js',
+  outfile: 'dist/extension.js',
   format: 'iife',
   minify: process.env.NODE_ENV === 'production',
   sourcemap: process.env.NODE_ENV !== 'production',
@@ -556,7 +556,7 @@ const path = require('path');
 module.exports = {
   entry: './src/extension.js',
   output: {
-    filename: 'bundle.js',
+    filename: 'extension.js',
     path: path.resolve(__dirname, 'dist')
   },
   mode: process.env.NODE_ENV || 'development',
@@ -608,7 +608,7 @@ import terser from '@rollup/plugin-terser';
 export default {
   input: 'src/extension.js',
   output: {
-    file: 'dist/bundle.js',
+    file: 'dist/extension.js',
     format: 'iife',
     sourcemap: true
   },
@@ -666,7 +666,7 @@ Firefox uses Manifest V2 by default. Create a modified manifest:
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["dist/bundle.js"]
+      "js": ["dist/extension.js"]
     }
   ],
   "browser_action": {

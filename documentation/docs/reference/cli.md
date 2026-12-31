@@ -61,15 +61,19 @@ my-extension/
 {
   "name": "my-extension",
   "version": "1.0.0",
+  "description": "An AI-powered browser extension",
   "scripts": {
-    "build": "esbuild src/extension.js --bundle --outfile=dist/bundle.js",
-    "dev": "esbuild src/extension.js --bundle --outfile=dist/bundle.js --watch"
+    "deps": "npm install",
+    "stage": "mkdir dist || echo Dist already exists.",
+    "bundle": "esbuild src/extension.js --outdir=dist/ --bundle --sourcemap --target=es6",
+    "build": "npm run stage && npm run bundle",
+    "dev": "npm run bundle -- --watch"
   },
   "dependencies": {
     "anouk": "^1.0.0"
   },
   "devDependencies": {
-    "esbuild": "^0.19.0"
+    "esbuild": "^0.23.0"
   }
 }
 ```
@@ -96,8 +100,8 @@ anouk generate <template> <name>
 | Template | Description | Output |
 |----------|-------------|--------|
 | `extension` | Extension boilerplate | `src/<name>.js` |
-| `service` | AI service class | `src/services/<name>.js` |
-| `config` | Configuration file | `src/<name>Config.js` |
+| `service` | AI service class | `src/<name>.js` |
+| `config` | Configuration file | `src/<name>.js` |
 
 **Examples:**
 
@@ -149,114 +153,192 @@ For more information, visit: https://github.com/your-org/anouk
 
 ### Extension Template
 
-Generated with `anouk generate extension <name>`:
+`anouk generate extension email-assistant` writes `src/email-assistant.js`.
 
 ```javascript
-import { AIService, createSettingsPanel, toggleSettingsPanel } from 'anouk';
+// extension-template.js - Basic extension template
+import { AIService } from 'anouk';
 
-class MyExtension {
-  constructor() {
-    this.aiService = new AIService({
-      provider: 'together',
-      apiKey: '',
-      model: 'meta-llama/Llama-3-70b-chat-hf'
-    });
+// Initialize AI service with default configuration
+const aiService = new AIService();
 
-    this.init();
-  }
-
-  init() {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => this.setup());
-    } else {
-      this.setup();
-    }
-  }
-
-  setup() {
-    this.createUI();
-    this.attachEventListeners();
-  }
-
-  createUI() {
-    // Create your UI components here
-  }
-
-  attachEventListeners() {
-    // Attach event listeners here
-  }
+// Wait for page to load
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initExtension);
+} else {
+    initExtension();
 }
 
-new MyExtension();
-```
+function initExtension() {
+    // Add your extension initialization code here
+    console.log('Extension loaded!');
 
----
+    // Example: Add a floating button
+    addFloatingButton();
+}
+
+function addFloatingButton() {
+    const button = document.createElement('button');
+    button.id = 'ai-extension-button';
+    button.innerHTML = 'AI Analyze';
+    button.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 10000;
+        padding: 10px 15px;
+        background-color: #4285f4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    `;
+
+    button.addEventListener('click', handleButtonClick);
+    document.body.appendChild(button);
+}
+
+async function handleButtonClick() {
+    try {
+        // Get the current page content
+        const content = document.body.innerText;
+
+        // Show loading state
+        const button = document.getElementById('ai-extension-button');
+        const originalText = button.innerHTML;
+        button.innerHTML = 'Analyzing...';
+        button.disabled = true;
+
+        // Call AI service
+        const analysis = await aiService.call(
+            'Please analyze the following content and provide a brief summary:',
+            content,
+            'page-analysis',
+            'summary'
+        );
+
+        // Show results
+        alert(analysis);
+
+        // Restore button
+        button.innerHTML = originalText;
+        button.disabled = false;
+    } catch (error) {
+        console.error('Analysis failed:', error);
+        alert('Analysis failed: ' + error.message);
+
+        // Restore button
+        const button = document.getElementById('ai-extension-button');
+        button.innerHTML = 'AI Analyze';
+        button.disabled = false;
+    }
+}
+```
 
 ### Service Template
 
-Generated with `anouk generate service <name>`:
+`anouk generate service summarizer` writes `src/summarizer.js`.
 
 ```javascript
+// service-template.js - AI service template
 import { AIService } from 'anouk';
 
-export class MyService {
-  constructor(config) {
-    this.aiService = new AIService(config);
-  }
+class SummarizerService extends AIService {
+    constructor(config = {}) {
+        // Default configuration for this service
+        const defaultConfig = {
+            providerUrl: 'https://api.openai.com/v1/chat/completions',
+            apiKey: process.env.OPENAI_API_KEY || '',
+            model: 'gpt-4',
+            systemPrompt: 'You are a helpful assistant.'
+        };
 
-  async analyze(content, id) {
-    return await this.aiService.call(
-      'Analyze the following content',
-      content,
-      id,
-      'analysis'
-    );
-  }
+        super({ ...defaultConfig, ...config });
+    }
 
-  async summarize(content, id) {
-    return await this.aiService.call(
-      'Summarize the following content',
-      content,
-      id,
-      'summary'
-    );
-  }
+    async analyzeText(text, context = '') {
+        const instruction = context
+            ? `Analyze the following text in the context of "${context}":`
+            : 'Analyze the following text:';
+
+        return await this.call(
+            instruction,
+            text,
+            'text-analysis',
+            'result'
+        );
+    }
+
+    async generateSummary(text) {
+        return await this.call(
+            'Summarize the following text:',
+            text,
+            'summary',
+            'result'
+        );
+    }
+
+    async extractKeywords(text) {
+        return await this.call(
+            'Extract the main keywords from the following text and return them as a comma-separated list:',
+            text,
+            'keywords',
+            'result'
+        );
+    }
 }
-```
 
----
+export default SummarizerService;
+```
 
 ### Config Template
 
-Generated with `anouk generate config <name>`:
+`anouk generate config providers` writes `src/providers.js`.
 
 ```javascript
-export const config = {
-  provider: 'together',
-  apiKey: process.env.API_KEY || '',
-  model: 'meta-llama/Llama-3-70b-chat-hf',
-  baseUrl: 'https://api.together.xyz/v1',
-  maxTokens: 2000,
-  temperature: 0.7
+// config-template.js - Configuration template
+
+// Default configuration
+export const defaultConfig = {
+    providerUrl: 'https://api.together.xyz/v1/chat/completions',
+    apiKey: process.env.ANOUK_API_KEY || '',
+    model: 'meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo',
+    systemPrompt: 'You are a helpful assistant.'
 };
 
-export const providers = {
-  openai: {
-    baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4'
-  },
-  together: {
-    baseUrl: 'https://api.together.xyz/v1',
-    model: 'meta-llama/Llama-3-70b-chat-hf'
-  },
-  ollama: {
-    baseUrl: 'http://localhost:11434/v1',
-    model: 'llama2'
-  }
+// OpenAI configuration
+export const openaiConfig = {
+    providerUrl: 'https://api.openai.com/v1/chat/completions',
+    apiKey: process.env.OPENAI_API_KEY || '',
+    model: 'gpt-4',
+    systemPrompt: 'You are a helpful assistant.'
+};
+
+// Anthropic configuration
+export const anthropicConfig = {
+    providerUrl: 'https://api.anthropic.com/v1/messages',
+    apiKey: process.env.ANTHROPIC_API_KEY || '',
+    model: 'claude-3-sonnet-20240229',
+    systemPrompt: 'You are a helpful assistant.'
+};
+
+// Ollama configuration (local)
+export const ollamaConfig = {
+    providerUrl: 'http://localhost:11434/api/chat',
+    apiKey: '', // Ollama doesn't require an API key
+    model: 'llama3',
+    systemPrompt: 'You are a helpful assistant.'
+};
+
+// Export all configurations
+export default {
+    default: defaultConfig,
+    openai: openaiConfig,
+    anthropic: anthropicConfig,
+    ollama: ollamaConfig
 };
 ```
-
----
 
 ## Workflow Examples
 
