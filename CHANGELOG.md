@@ -16,4 +16,7 @@ No version has been tagged in this repository yet (1.0.0 is published on npm). C
 - Gmail integration through gmail-js.
 - Documentation site.
 
+### Fixed
+- `anouk generate` no longer crashes with ENOENT when there is no `src/` folder: it creates it. Names with `/`, `\` or `..` are rejected (#15).
+
 [Unreleased]: https://github.com/Skelf-Research/anouk/commits/main

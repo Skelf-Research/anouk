@@ -252,6 +252,13 @@ function generateTemplate(template, name) {
         return;
     }
     
+    // The file must land directly in src/
+    if (/[\\/]|\.\./.test(name)) {
+        console.error(`Error: Name '${name}' must not contain '/', '\\' or '..'`);
+        process.exitCode = 1;
+        return;
+    }
+    
     const templatePath = path.join(process.cwd(), 'src', `${name}.js`);
     
     // Check if file already exists
@@ -279,6 +286,7 @@ function generateTemplate(template, name) {
     content = content.replace(/CustomAIService/g, className);
     content = content.replace(/custom-ai-service/g, name);
     
+    fs.mkdirSync(path.dirname(templatePath), { recursive: true });
     fs.writeFileSync(templatePath, content);
     console.log(`✅ Generated ${template} template: ${templatePath}`);
 }
